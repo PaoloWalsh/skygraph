@@ -1,0 +1,29 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: skygraph-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: SkyGraph
+    volumes:
+      - mongodb_data:/data/db
+      - ./database/mongodb/indexes.js:/docker-entrypoint-initdb.d/01-indexes.js:ro
+
+  neo4j:
+    image: neo4j:5
+    container_name: skygraph-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: ${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD:-changeme}
+    volumes:
+      - neo4j_data:/data
+      - ./data:/var/lib/neo4j/import:ro
+
+volumes:
+  mongodb_data:
+  neo4j_data:
